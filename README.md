@@ -1,17 +1,57 @@
 <div align="center">
 
-# Unified Representation Transport (URT)
+<h1>Unified Representation Transport</h1>
 
-**Rethinking Vision Foundation Model Adaptation: A Unified Representation Transport Framework**
+<h3>Rethinking Vision Foundation Model Adaptation:<br>A Unified Representation Transport Framework</h3>
 
-One small adapter, placed in front of every frozen block, for classification, dense prediction,<br>
-continual learning, distribution shift and multimodal vision towers.
+<p>
+<b>Xi Xiao</b><sup>1</sup> &nbsp;·&nbsp;
+<b>Yuqi Li</b><sup>2</sup> &nbsp;·&nbsp;
+<b>Hao Xu</b><sup>3</sup> &nbsp;·&nbsp;
+<b>Tianyang Wang</b><sup>1</sup> &nbsp;·&nbsp;
+<b>Yingli Tian</b><sup>2</sup> &nbsp;·&nbsp;
+<b>Haibin Ling</b><sup>4,†</sup>
+</p>
 
-[Quick start](#quick-start) · [Reproduce the paper](#reproduce-the-paper-in-one-line) · [Results](#results) · [Train your own](#train-your-own) · [Data](#data)
+<p>
+<sup>1</sup>University of Alabama at Birmingham &nbsp;&nbsp;
+<sup>2</sup>The City College of New York, CUNY &nbsp;&nbsp;
+<sup>3</sup>Harvard University &nbsp;&nbsp;
+<sup>4</sup>Westlake University
+<br>
+<sup>†</sup>Corresponding author
+</p>
 
-<img src="assets/architecture.png" width="92%" alt="URT architecture">
+<p>
+<a href="#reproduce-the-paper-in-one-line"><img src="https://img.shields.io/badge/reproduce-one%20command-2ea44f" alt="Reproduce with one command"></a>
+<a href="https://github.com/xixiaouab/URT/releases/tag/checkpoints-v1"><img src="https://img.shields.io/badge/checkpoints-613%20released-1f6feb" alt="613 checkpoints"></a>
+<img src="https://img.shields.io/badge/python-3.9%2B-3776ab?logo=python&logoColor=white" alt="Python 3.9+">
+<img src="https://img.shields.io/badge/PyTorch-2.1%2B-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch 2.1+">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT license"></a>
+<img src="https://img.shields.io/badge/status-under%20review-lightgrey" alt="Under review">
+</p>
+
+<p>
+<a href="#quick-start">Quick start</a> ·
+<a href="#reproduce-the-paper-in-one-line">Reproduce the paper</a> ·
+<a href="#results">Results</a> ·
+<a href="#train-your-own">Train your own</a> ·
+<a href="#data">Data</a> ·
+<a href="#citation">Citation</a>
+</p>
+
+<img src="assets/architecture.png" width="94%" alt="Architecture of the transport adapter">
 
 </div>
+
+> **One small adapter, placed in front of every frozen block.** The same module covers image classification, dense prediction, continual learning, distribution shift and the vision towers of multimodal LLMs, with the backbone untouched.
+
+## Highlights
+
+- **One operator, many settings.** The identical adapter is used with ViT, Swin, ConvNeXt, DINOv2, EVA-02, CLIP and the vision towers of Qwen3-VL and InternVL3.5.
+- **Small.** Typically 0.1–2% of the backbone parameters; 78.9 on VTAB-1k with DINOv2 ViT-G/14 at 0.26%.
+- **Safe to insert.** The depth gate starts at zero, so the adapted model is exactly the pre-trained model before training.
+- **Reproducible.** All 613 checkpoints behind the reported numbers are released, and one command re-evaluates any of them.
 
 ## What it does
 
@@ -234,9 +274,21 @@ data/             download and preparation scripts
 
 ## Citation
 
+If this code or the checkpoints are useful for your work, please cite:
+
 ```bibtex
-@article{urt,
-  title  = {Rethinking Vision Foundation Model Adaptation: A Unified Representation Transport Framework},
-  note   = {Under review}
+@article{xiao2026urt,
+  title   = {Rethinking Vision Foundation Model Adaptation: A Unified Representation Transport Framework},
+  author  = {Xiao, Xi and Li, Yuqi and Xu, Hao and Wang, Tianyang and Tian, Yingli and Ling, Haibin},
+  journal = {Under review},
+  year    = {2026}
 }
 ```
+
+## Acknowledgements
+
+The backbones are loaded through [timm](https://github.com/huggingface/pytorch-image-models) and [Transformers](https://github.com/huggingface/transformers). We thank the authors of the datasets and pre-trained models used in this work.
+
+## License
+
+Released under the [MIT License](LICENSE). Datasets and pre-trained backbones keep their own licenses.
