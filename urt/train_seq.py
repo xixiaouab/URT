@@ -53,6 +53,7 @@ def main():
     p.add_argument("--lam-orth", type=float, default=1e-2); p.add_argument("--lam-depth", type=float, default=1e-3)
     p.add_argument("--seed", type=int, default=0); p.add_argument("--tasks", type=int, default=1)
     p.add_argument("--holdout", type=float, default=0.0); p.add_argument("--no-aug", action="store_true")
+    p.add_argument("--save", action="store_true"); p.add_argument("--load", default=None)   # write / evaluate OUT/last.pt
     p.add_argument("--nsp", type=float, default=0.0,
                    help="continual learning: after each task keep the input subspace holding this fraction of the feature energy of "
                         "all tasks seen so far, and restrict later updates to its orthogonal complement (0 = plain sequential)")
@@ -114,7 +115,10 @@ def main():
         w, v = torch.linalg.eigh(cov); w = w.clamp_min(0).flip(0); v = v.flip(1)
         k = int((torch.cumsum(w, 0) / w.sum() < a.nsp).sum().item()) + 1
         keep = v[:, :k]; return (torch.eye(len(w), device=cov.device, dtype=cov.dtype) - keep @ keep.t()).float(), len(w) - k
-    for t, classes in enumerate(groups):
+    if a.load:                                          # evaluate a saved final model: accuracy per task group and over all classes
+        model.load_state_dict(torch.load(a.load, map_location=dev), strict=False)
+        acc.append([accuracy(model, prep, xe[torch.isin(ye, g)], ye[torch.isin(ye, g)], torch.cat(groups)) for g in groups])
+    for t, classes in enumerate([] if a.load else groups):
         sel = torch.isin(y, classes).nonzero().squeeze(1)
         opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.wd}, {"params": plain, "weight_decay": 0.0}], lr=a.lr)
         spe = math.ceil(len(sel) / a.batch_size); total, warm = a.epochs * spe, a.warmup * spe
@@ -168,9 +172,12 @@ def main():
     if finite:
         T = len(groups)
         result["A_T"] = float(np.mean(acc[-1]))
-        result["F_T"] = float(np.mean([max(acc[i][j] for i in range(j, T - 1)) - acc[-1][j] for j in range(T - 1)])) if T > 1 else 0.0
+        if not a.load:                                  # forgetting needs the accuracies recorded during training
+            result["F_T"] = float(np.mean([max(acc[i][j] for i in range(j, T - 1)) - acc[-1][j] for j in range(T - 1)])) if T > 1 else 0.0
         result["all"] = accuracy(model, prep, xe, ye, torch.cat(groups))
         result["val" if a.holdout > 0 else "test"] = result["all"]
+    if a.save:
+        torch.save({k: v for k, v in model.state_dict().items() if not k.startswith("net.") or ".adapter." in k}, os.path.join(a.out, "last.pt"))
     json.dump(result, open(os.path.join(a.out, "result.tmp"), "w"))
     os.replace(os.path.join(a.out, "result.tmp"), os.path.join(a.out, "result.json"))
     print(json.dumps({k: result[k] for k in ("A_T", "F_T", "all", "total_seconds") if k in result}))

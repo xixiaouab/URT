@@ -45,7 +45,7 @@ def center(path):                              # Resize(256) + CenterCrop(224), 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--manifest", required=True); p.add_argument("--root", required=True)
+    p.add_argument("--manifest"); p.add_argument("--root", default="/")          # training images; not needed with --load
     p.add_argument("--cache", required=True); p.add_argument("--task", required=True)
     p.add_argument("--train-split", default="train"); p.add_argument("--eval-splits", nargs="*", default=["val"])
     p.add_argument("--backbone", default="vit_base_patch16_224.orig_in21k"); p.add_argument("--checkpoint", default=None)
@@ -55,7 +55,7 @@ def main():
     p.add_argument("--warmup", type=int, default=10); p.add_argument("--rank", type=int, default=16)
     p.add_argument("--lam-orth", type=float, default=1e-2); p.add_argument("--lam-depth", type=float, default=1e-3)
     p.add_argument("--seed", type=int, default=0); p.add_argument("--workers", type=int, default=7)
-    p.add_argument("--save", action="store_true")
+    p.add_argument("--save", action="store_true"); p.add_argument("--load", default=None)   # write / evaluate OUT/last.pt
     p.add_argument("--shots", type=int, default=0); p.add_argument("--val-shots", type=int, default=0)
     p.add_argument("--holdout", type=int, default=0); p.add_argument("--resume", action="store_true")
     p.add_argument("--variant", default="")
@@ -67,7 +67,7 @@ def main():
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     device = "cuda"
     splits = a.train_split.split("+")
-    rows = [(r["path"], int(r["label"])) for r in csv.DictReader(open(a.manifest)) if r["split"] in splits]
+    rows = [] if a.load else [(r["path"], int(r["label"])) for r in csv.DictReader(open(a.manifest)) if r["split"] in splits]
     held = []
     if a.shots:                                # k-shot subset; next val-shots images per class are held out for selection
         rng, by = np.random.RandomState(1000 + a.seed), {}
@@ -87,14 +87,16 @@ def main():
             held += perm[:a.holdout]; rows += perm[a.holdout:]
     num_classes = int(open(os.path.join(a.cache, f"{a.task}_classes.txt")).read())
     model = AdaptedModel(a.backbone, num_classes, a.rank, a.checkpoint, 224 if "dinov2" in a.backbone else None).to(device)
+    if a.load:
+        model.load_state_dict(torch.load(a.load, map_location=device), strict=False); a.epochs = 0
     cfg = timm.data.resolve_data_config({}, model=model.net)
     mean = torch.tensor(cfg["mean"], device=device).view(1, 3, 1, 1) * 255
     std = torch.tensor(cfg["std"], device=device).view(1, 3, 1, 1) * 255
     normalize = lambda u8: (u8.permute(0, 3, 1, 2).float() - mean) / std
     g = torch.Generator(); g.manual_seed(a.seed)
-    loader = DataLoader(Files(rows, a.root), batch_size=a.batch_size, shuffle=True, num_workers=a.workers,
-                        persistent_workers=True, generator=g, pin_memory=True, drop_last=False,
-                        worker_init_fn=lambda w: (np.random.seed(a.seed * 1000 + w), torch.manual_seed(a.seed * 1000 + w)))
+    loader = [] if a.load else DataLoader(Files(rows, a.root), batch_size=a.batch_size, shuffle=True, num_workers=a.workers,
+                                          persistent_workers=True, generator=g, pin_memory=True, drop_last=False,
+                                          worker_init_fn=lambda w: (np.random.seed(a.seed * 1000 + w), torch.manual_seed(a.seed * 1000 + w)))
     decay = [q for n, q in model.named_parameters() if q.requires_grad and q.ndim == 2 and "basis" not in n]
     plain = [q for n, q in model.named_parameters() if q.requires_grad and not (q.ndim == 2 and "basis" not in n)]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.wd}, {"params": plain, "weight_decay": 0.0}], lr=a.lr)

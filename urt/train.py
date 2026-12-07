@@ -98,7 +98,8 @@ def main():
     p.add_argument("--lam-depth", type=float, default=1e-3)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--flip", action="store_true")
-    p.add_argument("--save", action="store_true")
+    p.add_argument("--save", action="store_true", help="write the trained adapter and head to OUT/last.pt")
+    p.add_argument("--load", default=None, help="evaluate a saved last.pt instead of training")
     p.add_argument("--image-size", type=int, default=None)
     p.add_argument("--norm", default="auto")
     p.add_argument("--variant", default=""); p.add_argument("--diag", action="store_true"); p.add_argument("--diag2", action="store_true")
@@ -112,6 +113,8 @@ def main():
     xtr, ytr = load_split(a.cache, a.task, a.train_split)
     num_classes = int(open(os.path.join(a.cache, f"{a.task}_classes.txt")).read())
     model = AdaptedModel(a.backbone, num_classes, a.rank, a.checkpoint, a.image_size).to(device)
+    if a.load:
+        model.load_state_dict(torch.load(a.load, map_location=device), strict=False); a.epochs = 0
     cfg = timm.data.resolve_data_config({}, model=model.net)
     if a.norm == "imagenet":
         cfg = {"mean": (0.485, 0.456, 0.406), "std": (0.229, 0.224, 0.225)}
@@ -129,7 +132,7 @@ def main():
     total, warm = a.epochs * steps_per_epoch, a.warmup * steps_per_epoch
     schedule = lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm)))
     gen = torch.Generator(device=device); gen.manual_seed(a.seed)
-    log, step, t0 = [], 0, time.time()
+    log, step, t0, tot = [], 0, time.time(), 0.0
     for epoch in range(a.epochs):
         model.train()
         perm = torch.randperm(len(ytr), device=device, generator=gen)

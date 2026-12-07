@@ -13,6 +13,7 @@ def main():
     p.add_argument("--rank", type=int, default=16); p.add_argument("--lr", type=float, default=1e-3); p.add_argument("--wd", type=float, default=1e-4)
     p.add_argument("--epochs", type=int, default=50); p.add_argument("--batch-size", type=int, default=64); p.add_argument("--warmup", type=int, default=5)
     p.add_argument("--lam-orth", type=float, default=1e-2); p.add_argument("--lam-depth", type=float, default=1e-3); p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--save", action="store_true"); p.add_argument("--load", default=None)   # write / evaluate OUT/last.pt
     a = p.parse_args()
     if os.path.exists(os.path.join(a.out, "result.json")): return
     os.makedirs(a.out, exist_ok=True); torch.manual_seed(a.seed); np.random.seed(a.seed)
@@ -46,6 +47,8 @@ def main():
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.wd}, {"params": plain, "weight_decay": 0.0}], lr=a.lr)
     per = len(xtr) // a.batch_size; total, warm = a.epochs * per, a.warmup * per
     sched = lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm)))
+    if a.load:
+        c = torch.load(a.load, map_location="cuda"); model.load_state_dict(c["model"], strict=False); proj.load_state_dict(c["proj"]); a.epochs = 0
     step, log, t0, ok = 0, [], time.time(), True
     for ep in range(a.epochs):
         model.train(); perm = torch.randperm(len(xtr), device="cuda"); run = 0.0
@@ -67,6 +70,8 @@ def main():
             for i in range(0, len(x), 256): hit += (forward(x[i:i + 256], False).argmax(1) == y[i:i + 256]).sum().item()
             result[s] = 100.0 * hit / len(x)
     result["total_seconds"] = time.time() - t0
+    if a.save:
+        torch.save({"model": {k: v for k, v in model.state_dict().items() if not k.startswith("net.") or ".adapter." in k}, "proj": proj.state_dict()}, os.path.join(a.out, "last.pt"))
     json.dump(result, open(os.path.join(a.out, "result.tmp"), "w")); os.replace(os.path.join(a.out, "result.tmp"), os.path.join(a.out, "result.json"))
 
 
