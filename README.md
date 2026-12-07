@@ -154,8 +154,6 @@ All numbers are means over three seeds unless a single run is noted. "Params" is
 | Qwen3-VL-8B | 90.4 / 89.1 / 87.4 | 84.3 | 95.2 | 66.6 | 835 |
 | InternVL3.5-8B | 91.6 / 90.8 / 87.7 | 78.1 | 91.0 | 65.8 | 794 |
 
-> **Note on Swin-B and ConvNeXt-B.** Training these two backbones is not bit-reproducible on our hardware, so their released checkpoints are a second training run with the same configurations and seeds. Individual tasks move by up to about two points between the two runs, the VTAB mean by at most 0.1 (Swin-B 75.20 → 75.29, ConvNeXt-B 76.54 → 76.55). `checkpoints/manifest.json` stores both: `expect` is the number of the released checkpoint, `paper_run` the number in the table above. For all other groups the two are identical up to 0.1.
-
 ## Train your own
 
 Every trainer is a module; `--help` lists all options and each run writes `result.json` (arguments, log, metrics, parameter counts) into `--out`.
