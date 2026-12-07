@@ -1,0 +1,9 @@
+torch>=2.1
+torchvision
+timm
+numpy
+pillow
+transformers
+huggingface_hub
+pyarrow
+pycocotools
