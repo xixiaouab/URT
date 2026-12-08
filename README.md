@@ -15,7 +15,8 @@
 
 <p>
 <sup>1</sup>University of Alabama at Birmingham &nbsp;&nbsp;
-<sup>2</sup>The City College of New York, CUNY &nbsp;&nbsp;
+<sup>2</sup>The City College of New York, CUNY
+<br>
 <sup>3</sup>Harvard University &nbsp;&nbsp;
 <sup>4</sup>Westlake University
 <br>
