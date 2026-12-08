@@ -10,7 +10,7 @@
 <b>Hao Xu</b><sup>3</sup> &nbsp;·&nbsp;
 <b>Tianyang Wang</b><sup>1</sup> &nbsp;·&nbsp;
 <b>Yingli Tian</b><sup>2</sup>, <i>IEEE Fellow</i> &nbsp;·&nbsp;
-<b>Haibin Ling</b><sup>4,†</sup>, <i>IEEE Fellow</i>
+<b>Haibin Ling</b><sup>4</sup>, <i>IEEE Fellow</i>
 </p>
 
 <p>
@@ -18,8 +18,6 @@
 <sup>2</sup>The City College of New York, CUNY &nbsp;&nbsp;
 <sup>3</sup>Harvard University &nbsp;&nbsp;
 <sup>4</sup>Westlake University
-<br>
-<sup>†</sup>Corresponding author
 <br>
 Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a>
 </p>
