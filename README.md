@@ -14,16 +14,14 @@
 </p>
 
 <p>
-<img src="assets/affiliations/uab.png" width="32" height="32" align="middle" alt=""> &nbsp;<sup>1</sup> University of Alabama at Birmingham
-&nbsp;&nbsp;&nbsp;
-<img src="assets/affiliations/ccny.png" width="32" height="32" align="middle" alt=""> &nbsp;<sup>2</sup> The City College of New York, CUNY
+<sup>1</sup>University of Alabama at Birmingham &nbsp;&nbsp;
+<sup>2</sup>The City College of New York, CUNY
 <br>
-<img src="assets/affiliations/harvard.png" width="32" height="32" align="middle" alt=""> &nbsp;<sup>3</sup> Harvard University
-&nbsp;&nbsp;&nbsp;
-<img src="assets/affiliations/westlake.png" width="32" height="32" align="middle" alt=""> &nbsp;<sup>4</sup> Westlake University
+<sup>3</sup>Harvard University &nbsp;&nbsp;
+<sup>4</sup>Westlake University
+<br>
+Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a>
 </p>
-
-<p>Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a></p>
 
 <p>
 <a href="#reproduce-the-paper-in-one-line"><img src="https://img.shields.io/badge/reproduce-one%20command-2ea44f" alt="Reproduce with one command"></a>
