@@ -1,7 +1,7 @@
 """prep_mllm.py: training mix for vision-tower adaptation, written as 8 shards + one held-out file under data/mllm/mix.
 Sources: TextVQA train, DocVQA train, and yes/no object-presence questions built from COCO train2017 annotations
 (every image that appears in POPE is excluded). Held-out samples (300 per source) are used only for model selection."""
-import glob, json, pickle, random, sys, zipfile
+import glob, json, os, pickle, random, sys, zipfile
 import pyarrow.parquet as pq
 R = os.environ.get("URT_ROOT", "work"); D = R + "/data/mllm"; NT, NH = 6000, 300
 SUF = "\nAnswer the question using a single word or phrase."
