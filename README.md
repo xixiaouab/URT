@@ -24,7 +24,7 @@ Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a>
 </p>
 
 <p>
-<a href="#reproduce-the-paper-in-one-line"><img src="https://img.shields.io/badge/reproduce-one%20command-2ea44f" alt="Reproduce with one command"></a>
+<a href="#evaluate-released-checkpoints"><img src="https://img.shields.io/badge/evaluate-one%20command-2ea44f" alt="Evaluate with one command"></a>
 <a href="https://github.com/xixiaouab/URT/releases/tag/checkpoints-v1"><img src="https://img.shields.io/badge/checkpoints-613%20released-1f6feb" alt="613 checkpoints"></a>
 <img src="https://img.shields.io/badge/python-3.9%2B-3776ab?logo=python&logoColor=white" alt="Python 3.9+">
 <img src="https://img.shields.io/badge/PyTorch-2.1%2B-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch 2.1+">
@@ -34,7 +34,7 @@ Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a>
 
 <p>
 <a href="#quick-start">Quick start</a> ·
-<a href="#reproduce-the-paper-in-one-line">Reproduce the paper</a> ·
+<a href="#evaluate-released-checkpoints">Evaluate checkpoints</a> ·
 <a href="#results">Results</a> ·
 <a href="#train-your-own">Train your own</a> ·
 <a href="#data">Data</a> ·
@@ -52,7 +52,7 @@ Contact: <a href="mailto:xxiao@uab.edu">xxiao@uab.edu</a>
 - **One operator, many settings.** The identical adapter is used with ViT, Swin, ConvNeXt, DINOv2, EVA-02, CLIP and the vision towers of Qwen3-VL and InternVL3.5.
 - **Small.** Typically 0.1–2% of the backbone parameters; 78.9 on VTAB-1k with DINOv2 ViT-G/14 at 0.26%.
 - **Safe to insert.** The depth gate starts at zero, so the adapted model is exactly the pre-trained model before training.
-- **Reproducible.** All 613 checkpoints behind the reported numbers are released, and one command re-evaluates any of them.
+- **Checkpoint evaluation.** The release manifest organizes 613 checkpoint entries with evaluation configurations and reference metrics.
 
 ## What it does
 
@@ -81,9 +81,9 @@ export URT_ROOT=/path/to/workdir          # data, caches, checkpoints and output
 PYTHONPATH=. python tools/sanity.py       # adapted backbone == pre-trained backbone at initialisation
 ```
 
-## Reproduce the paper in one line
+## Evaluate released checkpoints
 
-Every "Ours" number in the paper has a released checkpoint. One command downloads the checkpoints of a group, evaluates them on the benchmark's test split, and prints the result next to the recorded value:
+One command downloads selected checkpoint groups, runs their configured evaluations, and compares the outputs with the release reference values in [`checkpoints/manifest.json`](checkpoints/manifest.json):
 
 ```bash
 python reproduce.py vtab_vit_b16          # one group
@@ -112,7 +112,7 @@ Nothing is trained and no hyper-parameter is chosen at this stage. The benchmark
 | `dense_dgss` | GTAV → Cityscapes / BDD100K / Mapillary | 3 | 371 MB |
 | `mllm` | Qwen3-VL-8B and InternVL3.5-8B vision towers | 2 | 6 MB |
 
-A checkpoint holds only the trained parameters (adapters and task head); frozen backbones come from `timm` / the HuggingFace hub. The full list with the exact arguments and recorded numbers of every checkpoint is [`checkpoints/manifest.json`](checkpoints/manifest.json).
+A checkpoint holds only the trained parameters (adapters and task head); frozen backbones come from `timm` / the HuggingFace hub. The checkpoint configurations and release reference metrics are listed in [`checkpoints/manifest.json`](checkpoints/manifest.json).
 
 <details>
 <summary><b>What the output looks like</b></summary>
